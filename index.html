@@ -97,7 +97,7 @@ h2{font-size:1.3rem}
 header{transition:opacity .4s ease,visibility .4s}
 noscript{position:absolute;top:48%;width:100%;text-align:center}
 @media (hover:hover){
-  .tools button:hover,#change:hover,.flat:hover,#save:hover{background-color:#ffffff22;border-color:#dbe3ff80}
+  .tools button:hover,#change:not(.primary):hover,.flat:hover,#save:hover{background-color:#ffffff22;border-color:#dbe3ff80}
   .primary:hover{filter:brightness(1.11);box-shadow:0 0 28px #ffb53866}
 }
 @media(min-width:1700px) and (min-height:960px){
@@ -128,6 +128,8 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
   #notice{font-size:.84rem}
 }
 @media(max-width:365px){
+  #app.recipient .playback{gap:.5rem}
+  #app.recipient .playback .pill{padding:0 .85rem;font-size:.91rem;gap:.35rem}
   h1{font-size:1.16rem}
   .field{gap:.5rem;padding:0 .4rem}
   .pencil{display:none}
@@ -208,7 +210,7 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
     </div>
   </header>
   <section class="dock" aria-label="드론쇼 만들기">
-    <form id="compose" autocomplete="off">
+    <form id="compose" autocomplete="off" hidden>
       <div class="entry glass">
         <label class="field" for="message">
           <svg class="pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4-12 12-1.2 5.1L8 20 20 8a2.82 2.82 0 0 0-4-4ZM14.6 5.4l4 4M13 21h8"/></svg>
@@ -228,7 +230,7 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
           <svg viewBox="0 0 24 24" class="paused"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg>
         </button>
         <span id="time" aria-hidden="true">0:00</span>
-        <input id="seek" type="range" min="0" max="19" value="0" step="0.05" aria-label="재생 위치" />
+        <input id="seek" type="range" min="0" max="19" value="0" step="0.05" autocomplete="off" aria-label="재생 위치" />
         <span id="duration">0:19</span>
         <button type="button" class="flat" id="restart" title="처음부터 재생" aria-label="처음부터 재생">
           <svg viewBox="0 0 24 24"><path d="M3.3 4.4v5.5h5.5M3.6 9.7A8.5 8.5 0 1 1 4.7 17"/></svg>
@@ -237,7 +239,7 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
       <button class="primary pill" id="again" type="button" hidden>
         <svg viewBox="0 0 24 24"><path d="M3.3 4.4v5.5h5.5M3.6 9.7A8.5 8.5 0 1 1 4.7 17"/></svg>다시 보기
       </button>
-      <button id="change" class="pill" type="button">
+      <button id="change" class="pill" type="button" hidden>
         <svg viewBox="0 0 24 24"><path d="m16 4-12 12-1.2 5.1L8 20 20 8a2.82 2.82 0 0 0-4-4ZM14.6 5.4l4 4M13 21h8"/></svg><span>문구 수정</span>
       </button>
     </div>
@@ -838,7 +840,9 @@ function haze(points,alpha){
 function drawFormation(t){
   const p=mode==='edit'?0:position;
   const {depart,greeting}=timeline;
-  const u=reduce.matches&&mode!=='edit'?1:progress((p-depart)/(greeting-depart));
+  // With reduced motion, keep the opening year and cut to the greeting
+  // after its hold instead of skipping the opening or moving the lights.
+  const u=reduce.matches?Number(p>=depart):progress((p-depart)/(greeting-depart));
   const arch=4*u*(1-u);
   const lift=arch*min(W*.044,edge*.052);
   haze(yearPoints,1-u);
@@ -852,7 +856,7 @@ function drawFormation(t){
     drone(gold,x,y-bend,r,light);
   }
   if(u<.5){
-    setCaption('HAPPY NEW YEAR',captionY,1-ease(depart-.4,depart+1,p));
+    setCaption('HAPPY NEW YEAR',captionY,reduce.matches?1:1-ease(depart-.4,depart+1,p));
   }else{
     const kr=!/새해\s*복|happy\s*new\s*year/iu.test(currentWish);
     const y=min(edge*.786,letterBottom+clamp(yearHeight*.32,26,69));
@@ -993,7 +997,6 @@ async function toggleSound(){
 
 // Shared cards travel in the fragment. They need neither an account nor a server-side record.
 const offline=location.protocol==='file:';
-const standalone=offline?document.documentElement.outerHTML:'';
 const originalCard=document.documentElement.dataset.card||'';
 const publicHome='https://johoon-choi.github.io/2027/';
 let toastId=0,composition=false,quietFull=false,scrubbing=false,wasPaused=false;
@@ -1025,24 +1028,49 @@ function validWish(){
 }
 function setMode(next){
   mode=next;app.dataset.mode=next;
+  app.classList.toggle('recipient',receiving);
+  dock.setAttribute('aria-label',mode==='edit'?'드론쇼 만들기':mode==='play'?'드론쇼 재생':'드론쇼 다시 보기 및 작성');
   form.hidden=mode!=='edit';playback.hidden=mode==='edit';
   transport.hidden=mode!=='play';$('#again').hidden=mode!=='end';
-  $('#change span').textContent=receiving?'나도 만들기':'문구 수정';
+  $('#change').hidden=receiving&&mode!=='end';
+  $('#change span').textContent=receiving?'나도 작성하기':'문구 수정';
+  $('#change').classList.toggle('primary',receiving);
+  $('#again').classList.toggle('primary',!receiving);
+}
+// A link, replay and restart all start a fresh show, including the sky and
+// the transport. A dialog, drag or paused preview cannot carry over.
+function resetPlayback(){
+  if(dialog.open)dialog.close();
+  if(frameId)cancelAnimationFrame(frameId);
+  frameId=0;lastTick=0;clock=0;position=0;lastPlayPos=0;
+  scrubbing=false;wasPaused=false;paused=false;
+  glitter=[];lastFired.clear();
+  app.classList.remove('paused','clean');
+  labelButton($('#pause'),'일시 정지');
+  updateTransport();
 }
 function play(text,isCard=false){
-  message.blur();currentWish=text;receiving=isCard;position=reduce.matches?timeline.greeting:0;
-  setMode('play');makeShow();lastPlayPos=position;setPause(false);updateTransport();showControls();
+  message.blur();currentWish=text;receiving=isCard;
+  resetPlayback();setMode('play');makeShow();showControls();
   canvas.setAttribute('aria-label','2027을 그린 금빛 드론이 이동해 ‘'+text+'’ 문구를 완성하는 새해 드론쇼');
   $('#announce').textContent='드론쇼 시작. '+text;
-  requestFrame();
+  // Draw t=0 synchronously, before the clock advances on a visible frame.
+  frame(performance.now());
 }
 function edit(){
-  const newCard=receiving;receiving=false;
-  if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
-  setMode('edit');position=0;setPause(false);showControls();
-  message.value=newCard?defaultWish:currentWish;count();
+  const newCard=receiving;
+  if(newCard||location.hash){
+    try{history.replaceState(null,'',location.pathname)}catch{}
+  }
+  receiving=false;
+  if(newCard){currentWish=defaultWish;quietFull=false}
+  resetPlayback();setMode('edit');showControls();
+  message.value=currentWish;count();
+  $('#announce').textContent='';
   canvas.setAttribute('aria-label','한강 야경 위에 드론 불빛으로 쓴 2027');
-  message.focus({preventScroll:true});message.select();requestFrame();
+  if(!newCard){message.focus({preventScroll:true});message.select()}
+  else labelButton($('#full'),document.fullscreenElement?'전체 화면 종료':'전체 화면',!!document.fullscreenElement);
+  frame(performance.now());
 }
 function setPause(v){
   paused=v;app.classList.toggle('paused',v);
@@ -1061,8 +1089,8 @@ function updateTransport(){
   lastPlayPos=position;
 }
 function finish(){
-  setMode('end');paused=false;showControls();
-  $('#announce').textContent=currentWish===defaultWish?currentWish:currentWish+' · 새해 복 많이 받으세요';
+  setMode('end');paused=false;app.classList.remove('paused');showControls();
+  $('#announce').textContent=receiving?'드론쇼가 끝났어요. 다시 보거나 나도 작성하기를 눌러 새 인사를 만들 수 있어요.':currentWish;
 }
 // Retain the legacy gold ID, so links also work in earlier copies.
 function pack(text){
@@ -1083,21 +1111,31 @@ function openCard(){
   const hash=location.hash.slice(1)||originalCard;
   const card=readCard(hash);
   if(card){
+    // Consume the playback flag. Opening the same shared URL again is a
+    // document navigation, even in a browser that reuses the current tab.
+    if(location.search==='?play=1'){
+      try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+    }
     message.value=card.text;count();play(card.text,true);
   }else{
-    if(mode!=='edit')edit();
+    if(mode!=='edit')edit();else setMode('edit');
     if(hash)toast('링크를 읽지 못했어요. 새 문구로 시작해 보세요.');
   }
+}
+function cardURL(wish){
+  // Only the greeting is shared. Never inherit a URL, cursor or preview state.
+  const url=new URL(offline?publicHome:location.pathname,location.href);
+  url.search='?play=1';url.hash=pack(wish);
+  return url.href;
 }
 let shareUrl='',shareWish='';
 function sharing(){
   shareWish=mode==='edit'?validWish():currentWish;
   if(!shareWish)return;
-  const url=new URL(offline?publicHome:location.href);url.search='';url.hash=pack(shareWish);
-  shareUrl=url.toString();
+  shareUrl=cardURL(shareWish);
   $('#quoted').textContent='“'+shareWish+'”';
   $('#link').value=shareUrl;$('#copy').textContent='링크 복사';$('#copyStatus').textContent='';
-  $('#explain').textContent='링크를 열면 드론쇼가 바로 시작돼요. 링크를 받은 누구나 이 문구를 보고 새 인사를 만들 수 있어요.';
+  $('#explain').textContent='링크를 열면 드론쇼가 처음부터 자동 재생돼요. 공연이 끝나면 받는 분도 새 인사를 만들 수 있어요.';
   $('#native').hidden=typeof navigator.share!=='function';
   dialog.showModal();showControls();
 }
@@ -1114,7 +1152,7 @@ async function copyLink(){
 function saveFile(){
   // Serialize a clean initial copy so personal text appears only in a validated payload.
   const code=pack(shareWish);
-  const src=(standalone||pristine).replace(/^<html\b[^>]*>/i,'<html lang="ko" data-card="'+code+'">');
+  const src=pristine.replace(/^<html\b[^>]*>/i,'<html lang="ko" data-card="'+code+'">');
   const blob=new Blob(['<!doctype html>\n',src],{type:'text/html;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Skywish-2027.html';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
@@ -1122,7 +1160,7 @@ function saveFile(){
 }
 function showControls(){
   app.classList.remove('clean');clearTimeout(cleanTimer);
-  if((document.fullscreenElement||quietFull)&&mode==='play'&&!paused&&!dialog.open){
+  if((receiving||document.fullscreenElement||quietFull)&&mode==='play'&&!paused&&!dialog.open){
     cleanTimer=setTimeout(()=>app.classList.add('clean'),2300);
   }
 }
@@ -1187,7 +1225,8 @@ function initialize(){
   document.addEventListener('keydown',e=>{
     if(dialog.open||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='Escape'&&quietFull){quietFull=false;onFull();return}
-    if(e.key==='Escape'&&mode!=='edit'&&!document.fullscreenElement){edit();return}
+    if(e.key==='Tab')showControls();
+    if(e.key==='Escape'&&!receiving&&mode!=='edit'&&!document.fullscreenElement){edit();return}
     if(e.target.matches('input,button'))return;
     if(e.code==='Space'&&mode==='play'){e.preventDefault();setPause(!paused)}
     if(e.key.toLowerCase()==='f')toggleFull();
@@ -1202,15 +1241,19 @@ function initialize(){
     if(document.hidden){cancelAnimationFrame(frameId);frameId=0}
     else{lastTick=0;requestFrame()}
   });
-  window.addEventListener('resize',fitSoon);window.addEventListener('hashchange',openCard);
+  window.addEventListener('resize',fitSoon);
   if(reduce.addEventListener)reduce.addEventListener('change',requestFrame);
   resize();
   Promise.allSettled([document.fonts.load('700 24px SkyKR','새해'),document.fonts.load('700 24px Wish','Skywish')]).then(()=>{
     resize();openCard();
+    window.addEventListener('hashchange',openCard);
+    window.addEventListener('pageshow',e=>{
+      if(e.persisted&&receiving)openCard();
+    });
   });
 }
 // The initial document is also the template for downloadable, offline cards.
-const pristine=offline?'':document.documentElement.outerHTML;
+const pristine=document.documentElement.outerHTML;
 initialize();
 
 </script>
