@@ -523,10 +523,12 @@ function frame(now){
     }
   }
   ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
-  const t=reduce.matches?0:clock;
-  paintNight(t);fireworks(t);drawFormation(t);
+  // Limit decorative motion independently of the show itself.
+  const skyTime=reduce.matches?0:clock;
+  paintNight(skyTime);fireworks(skyTime);
+  drawFormation(clock);
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  if(!paused&&!dialog.open&&(!reduce.matches||mode==='play'))requestFrame();
+  if(!paused&&!dialog.open&&(mode==='play'||!reduce.matches))requestFrame();
 }
 
 // Coordinates are measured in one common 100-unit formation. Sampling just
@@ -840,9 +842,8 @@ function haze(points,alpha){
 function drawFormation(t){
   const p=mode==='edit'?0:position;
   const {depart,greeting}=timeline;
-  // With reduced motion, keep the opening year and cut to the greeting
-  // after its hold instead of skipping the opening or moving the lights.
-  const u=reduce.matches?Number(p>=depart):progress((p-depart)/(greeting-depart));
+  // Preview, shared links, replay and offline cards follow one flight plan.
+  const u=progress((p-depart)/(greeting-depart));
   const arch=4*u*(1-u);
   const lift=arch*min(W*.044,edge*.052);
   haze(yearPoints,1-u);
@@ -856,11 +857,11 @@ function drawFormation(t){
     drone(gold,x,y-bend,r,light);
   }
   if(u<.5){
-    setCaption('HAPPY NEW YEAR',captionY,reduce.matches?1:1-ease(depart-.4,depart+1,p));
+    setCaption('HAPPY NEW YEAR',captionY,1-ease(depart-.4,depart+1,p));
   }else{
     const kr=!/새해\s*복|happy\s*new\s*year/iu.test(currentWish);
     const y=min(edge*.786,letterBottom+clamp(yearHeight*.32,26,69));
-    setCaption(kr?'새해 복 많이 받으세요':'HAPPY NEW YEAR',y,reduce.matches?1:ease(greeting-.3,greeting+.75,p),kr);
+    setCaption(kr?'새해 복 많이 받으세요':'HAPPY NEW YEAR',y,ease(greeting-.3,greeting+.75,p),kr);
   }
 }
 
@@ -999,6 +1000,8 @@ async function toggleSound(){
 const offline=location.protocol==='file:';
 const originalCard=document.documentElement.dataset.card||'';
 const publicHome='https://johoon-choi.github.io/2027/';
+// A new document URL prevents stale in-app caches from serving the old cut.
+const cardQuery='?play=1&v=2';
 let toastId=0,composition=false,quietFull=false,scrubbing=false,wasPaused=false;
 function toast(text){
   clearTimeout(toastId);const el=$('#notice');
@@ -1113,7 +1116,7 @@ function openCard(){
   if(card){
     // Consume the playback flag. Opening the same shared URL again is a
     // document navigation, even in a browser that reuses the current tab.
-    if(location.search==='?play=1'){
+    if(new URLSearchParams(location.search).get('play')==='1'){
       try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
     }
     message.value=card.text;count();play(card.text,true);
@@ -1125,7 +1128,7 @@ function openCard(){
 function cardURL(wish){
   // Only the greeting is shared. Never inherit a URL, cursor or preview state.
   const url=new URL(offline?publicHome:location.pathname,location.href);
-  url.search='?play=1';url.hash=pack(wish);
+  url.search=cardQuery;url.hash=pack(wish);
   return url.href;
 }
 let shareUrl='',shareWish='';
