@@ -46,6 +46,13 @@ h1 svg{width:2.45rem;height:2.45rem;filter:drop-shadow(0 0 .6rem #ffd06d45)}
 .round,.pill,.glass,#sharing{border:1px solid var(--stroke);border-radius:100px;background:rgba(15,22,48,.56);box-shadow:inset 0 1px 0 #ffffff08;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .round,.tools .pill{height:2.85rem}
 .round{width:2.85rem;border-radius:50%}
+.tools .round[aria-pressed=true]{color:#ffda87;border-color:#ffce7899;background:#75511d59;box-shadow:inset 0 0 14px #ffc04810,0 0 15px #ffb53412}
+#audio[aria-busy=true]{border-color:#ffda87;border-style:dashed}
+#full:not(.fallback) .view-mode,#full:not(.fallback) .leave-view,#full.fallback svg:first-child,#full[aria-pressed=false] .leave-view,#full[aria-pressed=true] .view-mode{display:none}
+#app.focus-view header h1,#app.focus-view .tools>:not(#full),#app.focus-view .dock{visibility:hidden;opacity:0;pointer-events:none}
+#app.focus-view .tools{pointer-events:none}
+#app.focus-view #full{pointer-events:auto}
+#app.focus-view #sky{cursor:pointer}
 .pill{padding:0 1.26rem;font-weight:700;font-size:.94rem}
 .tools .pill{background:#ffffff0f}
 #share svg{width:1.16rem;height:1.16rem}
@@ -106,7 +113,7 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
 @media(max-width:720px){
   header{top:max(1.15rem,env(safe-area-inset-top));left:1.12rem;right:1.12rem}
   .tools{gap:.48rem}
-  .round,.tools .pill{width:2.56rem;height:2.56rem;padding:0}
+  .round,.tools .pill{width:2.75rem;height:2.75rem;padding:0}
   .tools svg,#share svg{width:1.13rem;height:1.13rem}
   #share span{display:none}
   h1{font-size:1.38rem;gap:.31rem}
@@ -154,7 +161,7 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
   h1{font-size:1.18rem;gap:.3rem}
   h1 svg{width:1.85rem;height:1.85rem}
   .tools{gap:.45rem}
-  .tools button{width:2.3rem;height:2.3rem;padding:0}
+  .tools button{width:2.75rem;height:2.75rem;padding:0}
   .tools svg{width:1.1rem;height:1.1rem}
   #share span{display:none}
   .dock{bottom:max(3.4vh,env(safe-area-inset-bottom));width:min(32rem,90%)}
@@ -198,11 +205,13 @@ noscript{position:absolute;top:48%;width:100%;text-align:center}
       <span>Skywish</span>
     </h1>
     <div class="tools">
-      <button id="audio" type="button" class="round" title="효과음 켜기" aria-label="효과음 켜기" aria-pressed="false">
-        <svg viewBox="0 0 24 24"><path d="M11.4 4.1 5.6 9H2.8v6h2.8l5.8 4.9z"/><path class="muted" d="m16 9.7 5 5m0-5-5 5"/><path class="loud" d="M15.2 8.4a5.4 5.4 0 0 1 0 7.2M18.3 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>
+      <button id="audio" type="button" class="round" title="효과음 켜기" aria-label="효과음" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11.4 4.1 5.6 9H2.8v6h2.8l5.8 4.9z"/><path class="muted" d="m16 9.7 5 5m0-5-5 5"/><path class="loud" d="M15.2 8.4a5.4 5.4 0 0 1 0 7.2M18.3 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>
       </button>
       <button id="full" type="button" class="round" title="전체 화면" aria-label="전체 화면" aria-pressed="false">
-        <svg viewBox="0 0 24 24"><path class="expand" d="M8.7 3.7H5a1.3 1.3 0 0 0-1.3 1.3v3.7m11.6-5H19A1.3 1.3 0 0 1 20.3 5v3.7M3.7 15.3V19A1.3 1.3 0 0 0 5 20.3h3.7m6.6 0H19a1.3 1.3 0 0 0 1.3-1.3v-3.7"/><path class="shrink" d="M3.5 8.8h5.3V3.5m6.4 0v5.3h5.3m-17 6.4h5.3v5.3m6.4 0v-5.3h5.3"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path class="expand" d="M8.7 3.7H5a1.3 1.3 0 0 0-1.3 1.3v3.7m11.6-5H19A1.3 1.3 0 0 1 20.3 5v3.7M3.7 15.3V19A1.3 1.3 0 0 0 5 20.3h3.7m6.6 0H19a1.3 1.3 0 0 0 1.3-1.3v-3.7"/><path class="shrink" d="M3.5 8.8h5.3V3.5m6.4 0v5.3h5.3m-17 6.4h5.3v5.3m6.4 0v-5.3h5.3"/></svg>
+        <svg class="view-mode" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="leave-view" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
       <button id="share" type="button" class="pill" title="드론쇼 공유하기" aria-label="공유하기">
         <svg viewBox="0 0 24 24"><circle cx="17.8" cy="5.2" r="2.8"/><circle cx="17.8" cy="18.8" r="2.8"/><circle cx="5.5" cy="12" r="2.8"/><path d="m8 10.6 7.3-4M8 13.4l7.3 4"/></svg><span>공유하기</span>
@@ -952,7 +961,7 @@ function fireworks(t){
     const y=edge*(v+sin(n*2+i*3)*.03-(portrait&&large?inFlight*.052:0));
     const r=scale*rad*(1-(portrait?.27:.48)*inFlight);
     burst(x,y,r,i*11+n%7,reduce.matches?offset:f,t,large,visibility*(.88-(i>=2?.46:.30)*inFlight));
-    if(lastFired.has(i)&&lastFired.get(i)!==n&&large&&visibility>.6)boom(.29);
+    if(mode==='play'&&lastFired.has(i)&&lastFired.get(i)!==n&&large&&visibility>.6)boom(.29);
     lastFired.set(i,n);
   }
   if(!reduce.matches&&mode!=='edit'&&position<duration){
@@ -966,46 +975,112 @@ function fireworks(t){
   glitter=glitter.filter(e=>t-e.t<2.58);
   glitter.forEach(e=>burst(e.x,e.y,e.size,e.num,(t-e.t)/2.58,t,true,1.1*visibility));
 }
-// Optional sound effects use filtered noise only, with no network request.
-let ac=null,audible=false,noise=null,bus=null;
+// Opt-in effects use local, filtered noise. Only a tap can start the audio context.
+let ac=null,noise=null,bus=null,wind=null,audible=false,starting=false,soundTimer=0,soundRequest=0;
+const voices=new Set();
+function startVoice(s,...args){
+  s.start(...args);
+  voices.add(s);s.onended=()=>voices.delete(s);
+}
+function stopEffects(){
+  if(!bus)return;
+  const now=ac.currentTime;
+  bus.gain.setTargetAtTime(0,now,.005);
+  for(const s of voices){
+    if(ac.state!=='running')s.disconnect();
+    s.stop(now+.035);
+  }
+  voices.clear();wind=null;bus=null;
+}
+function canSound(){
+  if(!audible||ac?.state!=='running'||paused||dialog.open||document.hidden)return false;
+  if(!bus){
+    bus=ac.createGain();bus.gain.value=.55;bus.connect(ac.destination);
+  }
+  return true;
+}
+function flightSound(){
+  if(mode!=='play'||position>=timeline.greeting+.5||!canSound()){
+    if(wind){wind.source.stop();wind=null}
+    return;
+  }
+  // A single soft air sound follows the formation, including after a seek.
+  if(!wind){
+    const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),level=ac.createGain();
+    source.buffer=noise;source.loop=true;
+    filter.type='bandpass';filter.Q.value=.78;filter.frequency.value=390;
+    level.gain.value=0;
+    source.connect(filter).connect(level).connect(bus);startVoice(source);
+    wind={source,filter,level};
+  }
+  const travel=ease(timeline.depart,timeline.greeting,position);
+  const sweep=4*travel*(1-travel),fade=1-ease(timeline.greeting-1,timeline.greeting+.5,position);
+  wind.filter.frequency.setTargetAtTime(390+210*sweep,ac.currentTime,.12);
+  wind.level.gain.setTargetAtTime((.16+.19*sweep)*fade,ac.currentTime,.07);
+}
 function boom(level){
-  if(!audible||!ac||ac.state!=='running'||paused||dialog.open||document.hidden)return;
+  if(!canSound())return;
   const hit=(dt,length,freq,endFreq,v,filter='lowpass')=>{
     const at=ac.currentTime+dt,s=ac.createBufferSource(),gain=ac.createGain(),f=ac.createBiquadFilter();
     s.buffer=noise;f.type=filter;f.frequency.setValueAtTime(freq,at);f.frequency.exponentialRampToValueAtTime(endFreq,at+length);
     gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(v*level,at+.012);
     gain.gain.exponentialRampToValueAtTime(.0001,at+length);
-    s.connect(f).connect(gain).connect(bus);s.start(at,Math.random()*.4,length);
+    s.connect(f).connect(gain).connect(bus);startVoice(s,at,Math.random()*.4,length);
   };
   hit(0,1.58,590,68,1.28);hit(.1,1.75,210,45,.94);
   for(let i=0;i<20;i++)hit(.15+Math.random()*.76,.045+Math.random()*.13,2400,640,.028+Math.random()*.08,'bandpass');
 }
+function soundState(on,note){
+  clearTimeout(soundTimer);soundRequest++;starting=false;audible=on;
+  if(!on)stopEffects();
+  const key=$('#audio');
+  key.setAttribute('aria-busy','false');key.setAttribute('aria-pressed',String(on));
+  key.title=on?'효과음 끄기':'효과음 켜기';
+  if(note)toast(note,1650);
+}
+function createSound(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)throw Error('Audio unavailable');
+  const ctx=new Audio();
+  noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*2.5),ctx.sampleRate);
+  const data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=2*Math.random()-1;
+  ac=ctx;
+  ctx.onstatechange=()=>{
+    if(ac===ctx&&audible&&ctx.state!=='running')soundState(false,'효과음이 중단됐어요. 다시 켜 주세요.');
+  };
+}
 async function toggleSound(){
+  showControls();
+  if(audible||starting){soundState(false,'효과음 꺼짐');return}
+  const id=++soundRequest;
+  starting=true;$('#audio').setAttribute('aria-busy','true');
+  const failed=()=>{if(soundRequest===id)soundState(false,'효과음을 켤 수 없어요. 다시 눌러 주세요.')};
   try{
-    if(!ac){
-      ac=new (window.AudioContext||window.webkitAudioContext)();
-      bus=ac.createGain();bus.gain.value=.55;bus.connect(ac.destination);
-      noise=ac.createBuffer(1,Math.floor(ac.sampleRate*2.5),ac.sampleRate);
-      const data=noise.getChannelData(0);
-      for(let i=0;i<data.length;i++)data[i]=2*Math.random()-1;
+    if(!ac||ac.state==='closed')createSound();
+    if(ac.state!=='running'){
+      soundTimer=setTimeout(failed,2400);
+      await ac.resume();
     }
-    if(!audible)await ac.resume();
-    audible=!audible;bus.gain.setTargetAtTime(audible?.55:0,ac.currentTime,.01);
-    labelButton($('#audio'),audible?'효과음 끄기':'효과음 켜기',audible);
-    if(audible)boom(.6);
-  }catch{toast('이 브라우저에서는 효과음을 사용할 수 없어요.')}
+    if(soundRequest!==id)return;
+    if(ac.state!=='running'||document.hidden){failed();return}
+    audible=true;
+    if(mode==='play'&&position<timeline.greeting)flightSound();
+    else boom(.4);
+    soundState(true,'효과음 켜짐');
+  }catch{failed()}
 }
 
 // Shared cards travel in the fragment. They need neither an account nor a server-side record.
 const offline=location.protocol==='file:';
 const originalCard=document.documentElement.dataset.card||'';
 const publicHome='https://johoon-choi.github.io/2027/';
-// A new document URL prevents stale in-app caches from serving the old cut.
-const cardQuery='?play=1&v=2';
+// Give new cards a fresh URL while preserving earlier links.
+const cardQuery='?play=1&v=3';
 let toastId=0,composition=false,quietFull=false,scrubbing=false,wasPaused=false;
-function toast(text){
+function toast(text,ms=2500){
   clearTimeout(toastId);const el=$('#notice');
-  el.textContent=text;el.classList.add('on');toastId=setTimeout(()=>el.classList.remove('on'),2500);
+  el.textContent=text;el.classList.add('on');toastId=setTimeout(()=>el.classList.remove('on'),ms);
 }
 function labelButton(el,title,pressed){
   el.title=title;el.setAttribute('aria-label',title);
@@ -1043,6 +1118,8 @@ function setMode(next){
 // A link, replay and restart all start a fresh show, including the sky and
 // the transport. A dialog, drag or paused preview cannot carry over.
 function resetPlayback(){
+  stopEffects();
+  if(quietFull)setFocusView(false);
   if(dialog.open)dialog.close();
   if(frameId)cancelAnimationFrame(frameId);
   frameId=0;lastTick=0;clock=0;position=0;lastPlayPos=0;
@@ -1050,7 +1127,7 @@ function resetPlayback(){
   glitter=[];lastFired.clear();
   app.classList.remove('paused','clean');
   labelButton($('#pause'),'일시 정지');
-  updateTransport();
+  updateTransport(false);
 }
 function play(text,isCard=false){
   message.blur();currentWish=text;receiving=isCard;
@@ -1066,32 +1143,36 @@ function edit(){
     try{history.replaceState(null,'',location.pathname)}catch{}
   }
   receiving=false;
-  if(newCard){currentWish=defaultWish;quietFull=false}
+  if(newCard)currentWish=defaultWish;
   resetPlayback();setMode('edit');showControls();
   message.value=currentWish;count();
   $('#announce').textContent='';
   canvas.setAttribute('aria-label','한강 야경 위에 드론 불빛으로 쓴 2027');
   if(!newCard){message.focus({preventScroll:true});message.select()}
-  else labelButton($('#full'),document.fullscreenElement?'전체 화면 종료':'전체 화면',!!document.fullscreenElement);
+  else syncFullButton();
   frame(performance.now());
 }
 function setPause(v){
+  if(v)stopEffects();
   paused=v;app.classList.toggle('paused',v);
   labelButton($('#pause'),v?'재생':'일시 정지');
   lastTick=0;requestFrame();showControls();
 }
 function clockText(s){return '0:'+String(Math.floor(s)).padStart(2,'0')}
 let lastPlayPos=0;
-function updateTransport(){
+function updateTransport(withSound=true){
   if(!scrubbing)slider.value=String(position);
   const seconds=clockText(position);
   if($('#time').textContent!==seconds)$('#time').textContent=seconds;
-  if(!scrubbing&&position>=lastPlayPos&&position-lastPlayPos<.34){
+  if(withSound&&!scrubbing&&position>=lastPlayPos&&position-lastPlayPos<.34){
     for(const cue of soundCues)if(lastPlayPos<cue&&position>=cue)boom(.62);
   }
   lastPlayPos=position;
+  if(withSound)flightSound();
 }
 function finish(){
+  stopEffects();
+  if(quietFull)setFocusView(false);
   setMode('end');paused=false;app.classList.remove('paused');showControls();
   $('#announce').textContent=receiving?'드론쇼가 끝났어요. 다시 보거나 나도 작성하기를 눌러 새 인사를 만들 수 있어요.':currentWish;
 }
@@ -1140,7 +1221,7 @@ function sharing(){
   $('#link').value=shareUrl;$('#copy').textContent='링크 복사';$('#copyStatus').textContent='';
   $('#explain').textContent='링크를 열면 드론쇼가 처음부터 자동 재생돼요. 공연이 끝나면 받는 분도 새 인사를 만들 수 있어요.';
   $('#native').hidden=typeof navigator.share!=='function';
-  dialog.showModal();showControls();
+  stopEffects();dialog.showModal();showControls();
 }
 async function copyLink(){
   let ok=false;
@@ -1161,28 +1242,61 @@ function saveFile(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   $('#copyStatus').textContent='저장한 HTML 파일을 브라우저에서 열면 드론쇼가 재생돼요.';
 }
+const root=document.documentElement;
+const enterScreen=root.requestFullscreen||root.webkitRequestFullscreen;
+const leaveScreen=document.exitFullscreen||document.webkitExitFullscreen;
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const supportsFull=()=>!!(enterScreen&&leaveScreen&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true));
+let pendingScreen=null;
 function showControls(){
   app.classList.remove('clean');clearTimeout(cleanTimer);
-  if((receiving||document.fullscreenElement||quietFull)&&mode==='play'&&!paused&&!dialog.open){
-    cleanTimer=setTimeout(()=>app.classList.add('clean'),2300);
+  if((receiving||isFull())&&mode==='play'&&!quietFull&&!paused&&!dialog.open){
+    cleanTimer=setTimeout(()=>{
+      if(window.CSS?.supports('selector(:focus-visible)')&&app.querySelector('.tools :focus-visible,.dock :focus-visible'))return;
+      if(matchMedia('(hover: hover)').matches&&app.querySelector('.tools:hover,.playback:hover'))return;
+      app.classList.add('clean');
+    },3500);
   }
+}
+function syncFullButton(){
+  const active=isFull(),fallback=quietFull||(!active&&!supportsFull());
+  const action=fallback?(quietFull?'감상 모드 종료':'감상 모드'):(active?'전체 화면 종료':'전체 화면');
+  $('#full').classList.toggle('fallback',fallback);
+  labelButton($('#full'),action,active||quietFull);
+}
+// The in-page view only hides controls. It never starts or seeks a show.
+function setFocusView(on,denied=false){
+  quietFull=on;app.classList.toggle('focus-view',on);
+  syncFullButton();showControls();
+  if(on)toast(denied?'전체 화면을 사용할 수 없어 감상 모드로 전환했어요.':'감상 모드 · 화면을 누르면 돌아와요.');
+  else $('#notice').classList.remove('on');
 }
 function onFull(){
-  const active=!!(document.fullscreenElement||quietFull);
-  labelButton($('#full'),active?'전체 화면 종료':'전체 화면',active);
-  showControls();fitSoon();
+  if(pendingScreen&&pendingScreen.enter===isFull()){
+    clearTimeout(pendingScreen.timer);pendingScreen=null;
+  }
+  if(isFull()&&quietFull)setFocusView(false);
+  syncFullButton();showControls();fitSoon();
+}
+function screenFailed(task){
+  if(!task||task!==pendingScreen)return;
+  clearTimeout(task.timer);pendingScreen=null;
+  if(isFull()===task.enter){onFull();return}
+  if(task.enter)setFocusView(true,true);
+  else{onFull();toast('전체 화면을 종료하지 못했어요. 다시 눌러 주세요.')}
 }
 async function toggleFull(){
+  if(pendingScreen)return;
+  if(quietFull){setFocusView(false);return}
+  const enter=!isFull();
+  if(enter&&!supportsFull()){setFocusView(true);return}
+  const task=pendingScreen={enter};
+  task.timer=setTimeout(()=>screenFailed(task),2500);
   try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else if(quietFull){quietFull=false;onFull()}
-    else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
-    else throw Error();
-  }catch{
-    quietFull=!quietFull;
-    if(quietFull&&mode==='edit'){const text=validWish();if(text)play(text);else quietFull=false}
-    onFull();if(quietFull)toast('화면을 터치하면 조작 버튼이 다시 보여요.');
-  }
+    if(enter)await enterScreen.call(root);
+    else await leaveScreen.call(document);
+    if(pendingScreen===task&&isFull()===enter)onFull();
+  }catch{screenFailed(task)}
 }
 function initialize(){
   slider.max=String(duration);$('#duration').textContent=clockText(duration);count();
@@ -1210,7 +1324,11 @@ function initialize(){
   slider.addEventListener('change',()=>{if(position>=duration&&!scrubbing){setPause(false);finish()}});
   $('#audio').onclick=toggleSound;
   $('#full').onclick=toggleFull;
-  document.addEventListener('fullscreenchange',onFull);
+  syncFullButton();
+  for(const prefix of ['','webkit']){
+    document.addEventListener(prefix+'fullscreenchange',onFull);
+    document.addEventListener(prefix+'fullscreenerror',()=>screenFailed(pendingScreen));
+  }
   $('#share').onclick=sharing;
   $('#cancel').onclick=()=>dialog.close();
   $('#link').onclick=e=>e.target.select();
@@ -1227,22 +1345,30 @@ function initialize(){
   });
   document.addEventListener('keydown',e=>{
     if(dialog.open||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(e.key==='Escape'&&quietFull){quietFull=false;onFull();return}
-    if(e.key==='Tab')showControls();
-    if(e.key==='Escape'&&!receiving&&mode!=='edit'&&!document.fullscreenElement){edit();return}
-    if(e.target.matches('input,button'))return;
+    if(e.key==='Escape'&&(quietFull||isFull())){if(!e.repeat)toggleFull();return}
+    if(e.key==='Tab'){if(quietFull)setFocusView(false);showControls()}
+    if(e.target.matches('input')||e.repeat)return;
+    if(e.key==='Escape'&&!receiving&&mode!=='edit'){edit();return}
+    if(e.key.toLowerCase()==='f'){toggleFull();return}
+    if(e.target.matches('button'))return;
     if(e.code==='Space'&&mode==='play'){e.preventDefault();setPause(!paused)}
-    if(e.key.toLowerCase()==='f')toggleFull();
   });
   canvas.addEventListener('click',e=>{
-    showControls();if(paused||reduce.matches||flightQuiet()>.05||e.clientY>edge*.925)return;
+    if(quietFull){setFocusView(false);return}
+    const hidden=app.classList.contains('clean');
+    showControls();if(hidden||paused||reduce.matches||flightQuiet()>.05||e.clientY>edge*.925)return;
     glitter.push({x:e.clientX,y:e.clientY,size:min(W*.156,edge*.185),num:Math.floor(Math.random()*1000),t:clock});
     if(glitter.length>6)glitter.shift();boom(.59);requestFrame();
   });
-  document.addEventListener('pointermove',()=>{if(document.fullscreenElement||quietFull)showControls()},{passive:true});
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='touch'&&!quietFull&&mode==='play'&&(receiving||isFull()))showControls();
+  },{passive:true});
+  for(const event of ['pointerdown','pointerleave','focusout']){
+    for(const el of [$('.tools'),dock])el.addEventListener(event,showControls);
+  }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){cancelAnimationFrame(frameId);frameId=0}
-    else{lastTick=0;requestFrame()}
+    if(document.hidden){stopEffects();cancelAnimationFrame(frameId);frameId=0}
+    else{lastTick=0;syncFullButton();showControls();requestFrame()}
   });
   window.addEventListener('resize',fitSoon);
   if(reduce.addEventListener)reduce.addEventListener('change',requestFrame);
